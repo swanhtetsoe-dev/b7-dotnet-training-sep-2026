@@ -35,7 +35,9 @@ public class DailyClaimService : IDailyClaimService
             EventKey       = EventKeys.DAILY_LOGIN
         };
 
-        Result result = await _pointApiClient.AwardPointsAsync(request);
+        Result<AwardPointsResponse> result = await _pointApiClient.ExecuteAsync<AwardPointsRequest, AwardPointsResponse>(
+            PointApiEndpointType.ProcessEvent,
+            request);
 
         if (result.IsSuccess)
         {

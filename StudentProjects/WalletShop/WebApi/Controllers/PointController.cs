@@ -31,11 +31,14 @@ public class PointController : ControllerBase
     {
         IActionResult response = Ok();
 
-        Result<AccountBalanceResponse> result = await _pointApiClient.GetBalanceAsync(userCode);
+        Result<AccountBalanceResponse> result = await _pointApiClient.ExecuteAsync<AccountBalanceRequest, AccountBalanceResponse>(
+            PointApiEndpointType.GetBalance,
+            new AccountBalanceRequest { ExternalUserId = userCode });
+
         result.Match(
             success:  balance => response = Ok(balance),
-            disabled: ()      => response = Ok(PointApiConstants.Messages.PointSystemDisabled),
-            failure:  error   => response = BadRequest(error));
+            disabled: ()       => response = Ok(PointApiConstants.Messages.PointSystemDisabled),
+            failure:  error    => response = BadRequest(error));
 
         return response;
     }
@@ -45,11 +48,14 @@ public class PointController : ControllerBase
     {
         IActionResult response = Ok();
 
-        Result<List<RewardDto>> result = await _pointApiClient.GetActiveRewardsAsync();
+        Result<List<RewardDto>> result = await _pointApiClient.ExecuteAsync<ActiveRewardsRequest, List<RewardDto>>(
+            PointApiEndpointType.ActiveRewards,
+            new ActiveRewardsRequest());
+
         result.Match(
             success:  rewards => response = Ok(rewards),
-            disabled: ()      => response = Ok(PointApiConstants.Messages.PointSystemDisabled),
-            failure:  error   => response = BadRequest(error));
+            disabled: ()       => response = Ok(PointApiConstants.Messages.PointSystemDisabled),
+            failure:  error    => response = BadRequest(error));
 
         return response;
     }
@@ -70,9 +76,12 @@ public class PointController : ControllerBase
 
         IActionResult response = default!;
 
-        Result result = await _pointApiClient.ClaimRewardAsync(claimRequest);
+        Result<ClaimRewardResponse> result = await _pointApiClient.ExecuteAsync<ClaimRewardRequest, ClaimRewardResponse>(
+            PointApiEndpointType.ClaimRedemption,
+            claimRequest);
+
         result.Match(
-            success:  ()    => response = Ok(PointApiConstants.Messages.RewardClaimed),
+            success:  _     => response = Ok(PointApiConstants.Messages.RewardClaimed),
             disabled: ()    => response = Ok(PointApiConstants.Messages.PointSystemDisabled),
             failure:  error => response = BadRequest(error));
 

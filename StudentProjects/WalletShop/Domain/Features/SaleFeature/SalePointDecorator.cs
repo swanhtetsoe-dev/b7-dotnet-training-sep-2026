@@ -87,19 +87,21 @@ namespace Sep2026.WalletShop.Features.SaleFeature
         {
             string? apiWarning = null;
 
-            Result result = await _pointApiClient.AwardPointsAsync(new AwardPointsRequest
-            {
-                ExternalUserId = param.User.UserCode,
-                FullName       = param.User.FullName,
-                Mobile         = param.User.Mobile,
-                Email          = param.User.Email,
-                EventKey       = param.EventKey,
-                CustomerAmount = param.TotalAmount,
-                ReferenceId    = param.ReferenceId
-            });
+            Result<AwardPointsResponse> result = await _pointApiClient.ExecuteAsync<AwardPointsRequest, AwardPointsResponse>(
+                PointApiEndpointType.ProcessEvent,
+                new AwardPointsRequest
+                {
+                    ExternalUserId = param.User.UserCode,
+                    FullName       = param.User.FullName,
+                    Mobile         = param.User.Mobile,
+                    Email          = param.User.Email,
+                    EventKey       = param.EventKey,
+                    CustomerAmount = param.TotalAmount,
+                    ReferenceId    = param.ReferenceId
+                });
 
             result.Match(
-                success:  ()      => { },
+                success:  _       => { },
                 disabled: ()      => apiWarning = $"Points service is disabled ({param.Context}).",
                 failure:  (error) => apiWarning = $"Points could not be awarded for {param.Context}: {error}");
 

@@ -27,8 +27,8 @@ public class Result<T> : Result
 {
     public T? Value { get; private set; }
 
-    public static Result<T> Ok(T value)           => new() { IsSuccess = true,  Value = value };
-    public static new Result<T> Disabled()        => new() { IsDisabled = true };
+    public static Result<T> Ok(T value)               => new() { IsSuccess = true,  Value = value };
+    public static new Result<T> Disabled()            => new() { IsDisabled = true };
     public static new Result<T> Failure(string error) => new() { Error = error };
 
     public void Match(
@@ -41,4 +41,3 @@ public class Result<T> : Result
         failure(Error!);
     }
 }
-

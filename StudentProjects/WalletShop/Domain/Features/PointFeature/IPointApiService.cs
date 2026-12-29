@@ -4,8 +4,9 @@ namespace Sep2026.WalletShop.Domain.Features.PointFeature;
 
 public interface IPointApiService
 {
-    Task<Result<AwardPointsResponse>>    AwardPointsAsync(AwardPointsRequest request);
-    Task<Result<AccountBalanceResponse>> GetBalanceAsync(string externalUserId);
-    Task<Result<List<RewardDto>>>        GetActiveRewardsAsync();
-    Task<Result>                         ClaimRewardAsync(ClaimRewardRequest request);
+    Task<Result<TResponse>> ExecuteAsync<TRequest, TResponse>(
+        PointApiEndpointType endpointType,
+        TRequest request)
+        where TRequest : class
+        where TResponse : class;
 }
