@@ -61,7 +61,7 @@ namespace Sep2026.WalletShop.Features.WalletFeature
         #endregion
 
         #region EditWallet
-        public async Task EditWallet(WalletEditDto wallet)
+        public async Task<int> EditWallet(WalletEditDto wallet)
         {
             Wallet? entity = await _db.Wallets
                 .FirstOrDefaultAsync(w => w.Id == wallet.Id && !w.IsDeleted);
@@ -69,14 +69,25 @@ namespace Sep2026.WalletShop.Features.WalletFeature
             if (entity == null)
                 throw new InvalidOperationException("Wallet not found.");
 
-            entity.Name          = wallet.Name;
-            entity.Brand         = wallet.Brand;
-            entity.Gender        = (byte)wallet.Gender;
-            entity.Color         = wallet.Color;
-            entity.Price         = wallet.Price;
-            entity.StockQuantity = wallet.StockQuantity;
+            if (wallet.Name != null && !string.IsNullOrEmpty(wallet.Name))
+                entity.Name = wallet.Name.Trim();
 
-            await _db.SaveChangesAsync();
+            if (wallet.Brand != null && !string.IsNullOrEmpty(wallet.Brand))
+                entity.Brand = wallet.Brand.Trim();
+
+            if (wallet.Gender != null)
+                entity.Gender = (byte)wallet.Gender.Value;
+
+            if (wallet.Color != null && !string.IsNullOrEmpty(wallet.Color))
+                entity.Color = wallet.Color.Trim();
+
+            if (wallet.Price != null)
+                entity.Price = wallet.Price.Value;
+
+            if (wallet.StockQuantity != null)
+                entity.StockQuantity = wallet.StockQuantity.Value;
+
+            return await _db.SaveChangesAsync();
         }
         #endregion
 

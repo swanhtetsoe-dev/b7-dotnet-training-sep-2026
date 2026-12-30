@@ -55,15 +55,15 @@ public class WalletController : ControllerBase
         return Ok("Saving Successful.");
     }
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> UpsertWallet(int id, [FromBody] WalletUpsertRequestModel requestModel)
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> UpdateWallet(int id, [FromBody] WalletUpdateRequestModel requestModel)
     {
         WalletEditDto dto = new WalletEditDto
         {
             Id            = id,
             Name          = requestModel.Name,
             Brand         = requestModel.Brand,
-            Gender        = (GenderType)requestModel.Gender,
+            Gender        = (GenderType?)requestModel.Gender,
             Color         = requestModel.Color,
             Price         = requestModel.Price,
             StockQuantity = requestModel.StockQuantity
@@ -71,8 +71,9 @@ public class WalletController : ControllerBase
 
         try
         {
-            await _walletService.EditWallet(dto);
-            return Ok("Updating Successful.");
+            int result = await _walletService.EditWallet(dto);
+            string message = result > 0 ? "Updating Successful." : "Updating Failed.";
+            return Ok(message);
         }
         catch (InvalidOperationException)
         {
