@@ -2,6 +2,19 @@ namespace Sep2026.WalletShop.Features.SaleFeature
 {
     public class SalePointDecorator : ISaleService
     {
+        #region Consts
+
+        private const int    FirstPurchaseCount          = 1;
+        private const string EventKeyFirstPurchase       = "FIRST_PURCHASE";
+        private const string EventKeyPurchase            = "PURCHASE";
+        private const string ContextFirstPurchase        = "first purchase";
+        private const string ContextPurchase             = "purchase";
+        private const string PointsServiceDisabledFormat = "Points service is disabled ({0}).";
+        private const string PointsAwardFailedFormat     = "Points could not be awarded for {0}: {1}";
+        private const string PointApiWarningPrefix      = "Point API warning: {0}";
+
+        #endregion
+
         private readonly ISaleService    _inner;
         private readonly IPointApiService _pointApiClient;
         private readonly IUserService    _userService;
@@ -49,14 +62,14 @@ namespace Sep2026.WalletShop.Features.SaleFeature
 
         private async Task<string?> AwardPointsForFirstPurchase(UserDto? user, List<SaleDto> purchases, SaleDto? lastPurchase, decimal totalAmount)
         {
-            if (purchases.Count == 1 && user != null)
+            if (purchases.Count == FirstPurchaseCount && user != null)
                 return await ProcessPointEventAsync(new PointEventParamDto
                 {
                     User        = user,
-                    EventKey    = EventKeys.FIRST_PURCHASE,
+                    EventKey    = EventKeyFirstPurchase,
                     TotalAmount = totalAmount,
                     ReferenceId = lastPurchase?.InvoiceNo ?? string.Empty,
-                    Context     = "first purchase"
+                    Context     = ContextFirstPurchase
                 });
             return null;
         }
@@ -71,10 +84,10 @@ namespace Sep2026.WalletShop.Features.SaleFeature
                 return await ProcessPointEventAsync(new PointEventParamDto
                 {
                     User        = user,
-                    EventKey    = EventKeys.PURCHASE,
+                    EventKey    = EventKeyPurchase,
                     TotalAmount = totalAmount,
                     ReferenceId = lastPurchase?.InvoiceNo ?? string.Empty,
-                    Context     = "purchase"
+                    Context     = ContextPurchase
                 });
             return null;
         }
@@ -102,11 +115,11 @@ namespace Sep2026.WalletShop.Features.SaleFeature
 
             result.Match(
                 success:  _       => { },
-                disabled: ()      => apiWarning = $"Points service is disabled ({param.Context}).",
-                failure:  (error) => apiWarning = $"Points could not be awarded for {param.Context}: {error}");
+                disabled: ()      => apiWarning = string.Format(PointsServiceDisabledFormat, param.Context),
+                failure:  (error) => apiWarning = string.Format(PointsAwardFailedFormat, param.Context, error));
 
             if (apiWarning != null)
-                Console.WriteLine($"Point API warning: {apiWarning}");
+                Console.WriteLine(string.Format(PointApiWarningPrefix, apiWarning));
 
             return apiWarning;
         }

@@ -6,6 +6,12 @@ namespace Sep2026.WalletShop.Domain.Features.DailyClaimFeature;
 
 public class DailyClaimService : IDailyClaimService
 {
+    #region Consts
+
+    private const string DailyLoginEventKey = "DAILY_LOGIN";
+
+    #endregion
+
     private readonly WalletShopDbContext _db;
     private readonly IPointApiService     _pointApiClient;
 
@@ -32,7 +38,7 @@ public class DailyClaimService : IDailyClaimService
             FullName       = user.FullName,
             Mobile         = user.Mobile,
             Email          = user.Email,
-            EventKey       = EventKeys.DAILY_LOGIN
+            EventKey       = DailyLoginEventKey
         };
 
         Result<AwardPointsResponse> result = await _pointApiClient.ExecuteAsync<AwardPointsRequest, AwardPointsResponse>(

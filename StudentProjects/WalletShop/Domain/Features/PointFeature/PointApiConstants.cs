@@ -2,8 +2,12 @@ namespace Sep2026.WalletShop.Domain.Features.PointFeature;
 
 public static class PointApiConstants
 {
+    #region Consts
+
     public const string ClientName    = "PointApi";
     public const string ConfigSection = "PointApi";
+
+    #endregion
 
     public static class Routes
     {

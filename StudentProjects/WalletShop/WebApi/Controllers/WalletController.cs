@@ -5,7 +5,7 @@ using Sep2026.WalletShop.Domain.Models.Sales;
 using Sep2026.WalletShop.Features.SaleFeature;
 using Sep2026.WalletShop.Features.WalletFeature;
 using Sep2026.WalletShop.Domain.Consts;
-using static Sep2026.WalletShop.Domain.Consts.ApiMessages.Wallet;
+using static Sep2026.WalletShop.Domain.Consts.WalletMessages;
 
 namespace Sep2026.SwanHtetSoe.WalletShop.Controllers;
 

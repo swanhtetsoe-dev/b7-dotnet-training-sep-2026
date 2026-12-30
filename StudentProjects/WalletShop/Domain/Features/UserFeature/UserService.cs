@@ -6,6 +6,12 @@ namespace Sep2026.WalletShop.Features.UserFeature
 {
     public class UserService : IUserService
     {
+        #region Consts
+
+        private const string UserCodePrefix = "USR-";
+
+        #endregion
+
         private readonly WalletShopDbContext _db;
 
         public UserService(WalletShopDbContext db)
@@ -34,7 +40,7 @@ namespace Sep2026.WalletShop.Features.UserFeature
             int newId = await _db.Users.AnyAsync()
                 ? await _db.Users.MaxAsync(u => u.UserId) + 1
                 : 1;
-            string userCode = $"USR-{newId:D4}";
+            string userCode = $"{UserCodePrefix}{newId:D4}";
 
             User user = new User
             {

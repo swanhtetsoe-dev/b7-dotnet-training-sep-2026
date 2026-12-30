@@ -1,11 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.SwanHtetSoe.WalletShop.Database.Models;
-using static Sep2026.WalletShop.Domain.Consts.ApiMessages.Wallet;
+using static Sep2026.WalletShop.Domain.Consts.WalletMessages;
 
 namespace Sep2026.WalletShop.Features.WalletFeature
 {
     public class WalletService : IWalletService
     {
+        #region Consts
+
+        private const string ProductCodePrefix = "WAL-";
+
+        #endregion
+
         private readonly WalletShopDbContext _db;
 
         public WalletService(WalletShopDbContext db)
@@ -29,7 +35,7 @@ namespace Sep2026.WalletShop.Features.WalletFeature
             int maxId = await _db.Wallets.AnyAsync()
                 ? await _db.Wallets.MaxAsync(w => w.Id)
                 : 0;
-            string productCode = $"WAL-{maxId + 1:D4}";
+            string productCode = $"{ProductCodePrefix}{maxId + 1:D4}";
 
             Wallet entity = new Wallet
             {

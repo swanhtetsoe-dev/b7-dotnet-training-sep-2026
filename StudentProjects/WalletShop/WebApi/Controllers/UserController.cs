@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Sep2026.SwanHtetSoe.WalletShop.Models.RequestModels;
 using Sep2026.WalletShop.Domain.Models.User;
 using Sep2026.WalletShop.Features.UserFeature;
-using static Sep2026.WalletShop.Domain.Consts.ApiMessages.User;
 
 namespace Sep2026.SwanHtetSoe.WalletShop.Controllers;
 
@@ -10,6 +9,12 @@ namespace Sep2026.SwanHtetSoe.WalletShop.Controllers;
 [Route("api/[controller]")]
 public class UserController : ControllerBase
 {
+    #region Consts
+
+    private const string EmailAlreadyExists = "Email already exists.";
+
+    #endregion
+
     private readonly IUserService _userService;
 
     public UserController(IUserService userService)
