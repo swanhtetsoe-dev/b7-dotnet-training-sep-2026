@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Sep2026.WalletShop.Domain.Models.PointApi;
+using static Sep2026.WalletShop.Domain.Features.PointFeature.PointApiEndpointType;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace Sep2026.WalletShop.Domain.Features.PointFeature;
@@ -34,16 +35,16 @@ public class PointApiService : IPointApiService
 
             return endpointType switch
             {
-                PointApiEndpointType.ProcessEvent => await PostJsonAsync<TResponse>(
+                ProcessEvent => await PostJsonAsync<TResponse>(
                     route,
                     request as AwardPointsRequest),
 
-                PointApiEndpointType.GetBalance => await GetAsync<TResponse>(
+                GetBalance => await GetAsync<TResponse>(
                     $"{route}/{(request as AccountBalanceRequest)?.ExternalUserId}"),
 
-                PointApiEndpointType.ActiveRewards => await GetAsync<TResponse>(route),
+                ActiveRewards => await GetAsync<TResponse>(route),
 
-                PointApiEndpointType.ClaimRedemption => await PostJsonAsync<TResponse>(
+                ClaimRedemption => await PostJsonAsync<TResponse>(
                     route,
                     request as ClaimRewardRequest),
 
@@ -78,8 +79,8 @@ public class PointApiService : IPointApiService
             return Result<TResponse>.Failure($"{PointApiConstants.Messages.RequestBodyRequired}: {url}");
 
         var content = new StringContent(JsonConvert.SerializeObject(body), Encoding.UTF8, Application.Json);
-
-        using var response = await _client.PostAsync(url, content);
+      
+        using var response = await _client.PostAsync(url, content);    
         return await ParseJsonResponseAsync<TResponse>(response);
     }
 
