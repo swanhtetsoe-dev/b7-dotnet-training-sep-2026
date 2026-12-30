@@ -5,6 +5,7 @@ using Sep2026.WalletShop.Domain.Models.Sales;
 using Sep2026.WalletShop.Features.SaleFeature;
 using Sep2026.WalletShop.Features.WalletFeature;
 using Sep2026.WalletShop.Domain.Consts;
+using static Sep2026.WalletShop.Domain.Consts.ApiMessages.Wallet;
 
 namespace Sep2026.SwanHtetSoe.WalletShop.Controllers;
 
@@ -52,7 +53,7 @@ public class WalletController : ControllerBase
         };
 
         await _walletService.AddWallet(dto);
-        return Ok("Saving Successful.");
+        return Ok(SavingSuccessful);
     }
 
     [HttpPatch("{id}")]
@@ -72,7 +73,7 @@ public class WalletController : ControllerBase
         try
         {
             int result = await _walletService.EditWallet(dto);
-            string message = result > 0 ? "Updating Successful." : "Updating Failed.";
+            string message = result > 0 ? UpdatingSuccessful : UpdatingFailed;
             return Ok(message);
         }
         catch (InvalidOperationException)
@@ -87,7 +88,7 @@ public class WalletController : ControllerBase
         try
         {
             await _walletService.DeleteWallet(id);
-            return Ok("Deleting Successful.");
+            return Ok(DeletingSuccessful);
         }
         catch (InvalidOperationException)
         {
@@ -111,13 +112,13 @@ public class WalletController : ControllerBase
             success: () =>
             {
                 if (result.ApiWarnings.Count > 0)
-                    response = Ok(new { message = "Selling Successful.", warnings = result.ApiWarnings });
+                    response = Ok(new { message = SellingSuccessful, warnings = result.ApiWarnings });
                 else
-                    response = Ok("Selling Successful.");
+                    response = Ok(SellingSuccessful);
             },
-            walletNotFound:    () => response = NotFound("Wallet not found."),
-            insufficientStock: () => response = BadRequest("Insufficient stock."),
-            deductionFailed:   () => response = BadRequest("Stock deduction failed."));
+            walletNotFound:    () => response = NotFound(WalletNotFound),
+            insufficientStock: () => response = BadRequest(InsufficientStock),
+            deductionFailed:   () => response = BadRequest(StockDeductionFailed));
 
         return response;
     }

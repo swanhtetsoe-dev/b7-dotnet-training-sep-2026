@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Sep2026.WalletShop.Domain.Models.PointApi;
 using static Sep2026.WalletShop.Domain.Features.PointFeature.PointApiEndpointType;
+using static Sep2026.WalletShop.Domain.Features.PointFeature.PointApiConstants.Messages;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace Sep2026.WalletShop.Domain.Features.PointFeature;
@@ -48,7 +49,7 @@ public class PointApiService : IPointApiService
                     route,
                     request as ClaimRewardRequest),
 
-                _ => throw new ArgumentException(PointApiConstants.Messages.InvalidEndpoint, nameof(endpointType))
+                _ => throw new ArgumentException(InvalidEndpoint, nameof(endpointType))
             };
         }
         catch (Exception ex)
@@ -76,7 +77,7 @@ public class PointApiService : IPointApiService
         where TResponse : class
     {
         if (body is null)
-            return Result<TResponse>.Failure($"{PointApiConstants.Messages.RequestBodyRequired}: {url}");
+            return Result<TResponse>.Failure($"{RequestBodyRequired}: {url}");
 
         var content = new StringContent(JsonConvert.SerializeObject(body), Encoding.UTF8, Application.Json);
       
@@ -96,11 +97,11 @@ public class PointApiService : IPointApiService
 
         var body = await response.Content.ReadAsStringAsync();
         if (string.IsNullOrWhiteSpace(body))
-            return Result<TResponse>.Failure(PointApiConstants.Messages.EmptyResponse);
+            return Result<TResponse>.Failure(EmptyResponse);
 
         var data = JsonConvert.DeserializeObject<TResponse>(body);
         return data is null
-            ? Result<TResponse>.Failure(PointApiConstants.Messages.EmptyResponse)
+            ? Result<TResponse>.Failure(EmptyResponse)
             : Result<TResponse>.Ok(data);
     }
 

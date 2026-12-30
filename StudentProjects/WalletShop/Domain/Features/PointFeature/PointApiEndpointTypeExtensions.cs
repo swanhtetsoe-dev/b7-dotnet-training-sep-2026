@@ -1,3 +1,7 @@
+using static Sep2026.WalletShop.Domain.Features.PointFeature.PointApiConstants.Messages;
+using static Sep2026.WalletShop.Domain.Features.PointFeature.PointApiConstants;
+using static Sep2026.WalletShop.Domain.Features.PointFeature.PointApiEndpointType;
+
 namespace Sep2026.WalletShop.Domain.Features.PointFeature;
 
 public static class PointApiEndpointTypeExtensions
@@ -6,11 +10,11 @@ public static class PointApiEndpointTypeExtensions
 
     public static string GetRoute(this PointApiEndpointType endpointType) => endpointType switch
     {
-        PointApiEndpointType.ProcessEvent    => PointApiConstants.Routes.ProcessEvent,
-        PointApiEndpointType.GetBalance      => PointApiConstants.Routes.GetBalance,
-        PointApiEndpointType.ActiveRewards    => PointApiConstants.Routes.ActiveRewards,
-        PointApiEndpointType.ClaimRedemption => PointApiConstants.Routes.ClaimRedemption,
-        _ => throw new ArgumentException(PointApiConstants.Messages.InvalidEndpoint, nameof(endpointType))
+        ProcessEvent    => Routes.ProcessEvent,
+        GetBalance      => Routes.GetBalance,
+        ActiveRewards   => Routes.ActiveRewards,
+        ClaimRedemption => Routes.ClaimRedemption,
+        _ => throw new ArgumentException(InvalidEndpoint, nameof(endpointType))
     };
 
     #endregion

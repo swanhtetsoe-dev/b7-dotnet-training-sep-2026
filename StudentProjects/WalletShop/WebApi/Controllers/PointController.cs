@@ -5,6 +5,7 @@ using Sep2026.WalletShop.Domain.Features.PointFeature;
 using Sep2026.WalletShop.Domain.Models.PointApi;
 using Sep2026.WalletShop.Domain.Models.User;
 using Sep2026.WalletShop.Features.UserFeature;
+using static Sep2026.WalletShop.Domain.Features.PointFeature.PointApiConstants.Messages;
 
 namespace Sep2026.SwanHtetSoe.WalletShop.Controllers;
 
@@ -37,7 +38,7 @@ public class PointController : ControllerBase
 
         result.Match(
             success:  balance => response = Ok(balance),
-            disabled: ()       => response = Ok(PointApiConstants.Messages.PointSystemDisabled),
+            disabled: ()       => response = Ok(PointSystemDisabled),
             failure:  error    => response = BadRequest(error));
 
         return response;
@@ -54,7 +55,7 @@ public class PointController : ControllerBase
 
         result.Match(
             success:  rewards => response = Ok(rewards),
-            disabled: ()       => response = Ok(PointApiConstants.Messages.PointSystemDisabled),
+            disabled: ()       => response = Ok(PointSystemDisabled),
             failure:  error    => response = BadRequest(error));
 
         return response;
@@ -65,7 +66,7 @@ public class PointController : ControllerBase
     {
         UserDto? user = await _userService.GetByUserCode(requestModel.UserCode);
         if (user == null)
-            return NotFound(PointApiConstants.Messages.UserNotFound);
+            return NotFound(UserNotFound);
 
         ClaimRewardRequest claimRequest = new ClaimRewardRequest
         {
@@ -81,8 +82,8 @@ public class PointController : ControllerBase
             claimRequest);
 
         result.Match(
-            success:  _     => response = Ok(PointApiConstants.Messages.RewardClaimed),
-            disabled: ()    => response = Ok(PointApiConstants.Messages.PointSystemDisabled),
+            success:  _     => response = Ok(RewardClaimed),
+            disabled: ()    => response = Ok(PointSystemDisabled),
             failure:  error => response = BadRequest(error));
 
         return response;
@@ -93,14 +94,14 @@ public class PointController : ControllerBase
     {
         UserDto? user = await _userService.GetByUserCode(requestModel.UserCode);
         if (user == null)
-            return NotFound(PointApiConstants.Messages.UserNotFound);
+            return NotFound(UserNotFound);
 
         IActionResult response = Ok();
 
         Result result = await _dailyClaimService.ClaimDailyLoginAsync(user);
         result.Match(
-            success:  ()    => response = Ok(PointApiConstants.Messages.DailyRewardClaimed),
-            disabled: ()    => response = Ok(PointApiConstants.Messages.PointSystemDisabled),
+            success:  ()    => response = Ok(DailyRewardClaimed),
+            disabled: ()    => response = Ok(PointSystemDisabled),
             failure:  error => response = BadRequest(error));
 
         return response;

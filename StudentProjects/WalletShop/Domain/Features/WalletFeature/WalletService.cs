@@ -1,6 +1,6 @@
-
 using Microsoft.EntityFrameworkCore;
 using Sep2026.SwanHtetSoe.WalletShop.Database.Models;
+using static Sep2026.WalletShop.Domain.Consts.ApiMessages.Wallet;
 
 namespace Sep2026.WalletShop.Features.WalletFeature
 {
@@ -67,7 +67,7 @@ namespace Sep2026.WalletShop.Features.WalletFeature
                 .FirstOrDefaultAsync(w => w.Id == wallet.Id && !w.IsDeleted);
 
             if (entity == null)
-                throw new InvalidOperationException("Wallet not found.");
+                throw new InvalidOperationException(WalletNotFound);
 
             if (wallet.Name != null && !string.IsNullOrEmpty(wallet.Name))
                 entity.Name = wallet.Name.Trim();
@@ -97,7 +97,7 @@ namespace Sep2026.WalletShop.Features.WalletFeature
             Wallet? entity = await _db.Wallets.FirstOrDefaultAsync(w => w.Id == id);
 
             if (entity == null)
-                throw new InvalidOperationException("Wallet not found.");
+                throw new InvalidOperationException(WalletNotFound);
 
             entity.IsDeleted = true;
             await _db.SaveChangesAsync();

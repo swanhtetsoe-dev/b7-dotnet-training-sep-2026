@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Sep2026.SwanHtetSoe.WalletShop.Models.RequestModels;
 using Sep2026.WalletShop.Domain.Models.User;
 using Sep2026.WalletShop.Features.UserFeature;
+using static Sep2026.WalletShop.Domain.Consts.ApiMessages.User;
 
 namespace Sep2026.SwanHtetSoe.WalletShop.Controllers;
 
@@ -37,7 +38,7 @@ public class UserController : ControllerBase
     public async Task<IActionResult> CreateUser([FromBody] UserRegisterRequestModel requestModel)
     {
         if (await _userService.EmailExists(requestModel.Email))
-            return BadRequest("Email already exists.");
+            return BadRequest(EmailAlreadyExists);
 
         UserRegisterDto dto = new UserRegisterDto
         {
