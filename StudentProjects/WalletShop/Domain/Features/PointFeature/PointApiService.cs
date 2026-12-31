@@ -36,18 +36,14 @@ public class PointApiService : IPointApiService
 
             return endpointType switch
             {
-                ProcessEvent => await PostJsonAsync<TResponse>(
-                    route,
-                    request as AwardPointsRequest),
+                ProcessEvent    => await PostAsync<TRequest, TResponse>(route, request),
 
-                GetBalance => await GetAsync<TResponse>(
+                GetBalance      => await GetAsync<TResponse>(
                     $"{route}/{(request as AccountBalanceRequest)?.ExternalUserId}"),
 
-                ActiveRewards => await GetAsync<TResponse>(route),
+                ActiveRewards   => await GetAsync<TResponse>(route),
 
-                ClaimRedemption => await PostJsonAsync<TResponse>(
-                    route,
-                    request as ClaimRewardRequest),
+                ClaimRedemption => await PostAsync<TRequest, TResponse>(route, request),
 
                 _ => throw new ArgumentException(InvalidEndpoint, nameof(endpointType))
             };
@@ -73,7 +69,8 @@ public class PointApiService : IPointApiService
 
     #region PostJsonAsync
 
-    private async Task<Result<TResponse>> PostJsonAsync<TResponse>(string url, object? body)
+    private async Task<Result<TResponse>> PostAsync<TRequest, TResponse>(string url, TRequest body)
+        where TRequest : class
         where TResponse : class
     {
         if (body is null)
