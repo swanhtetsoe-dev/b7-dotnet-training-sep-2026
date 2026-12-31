@@ -61,12 +61,12 @@ public class PointApiService : IPointApiService
             if (!Factories.TryGetValue(endpointType, out var factory))
                 throw new ArgumentException(InvalidEndpoint, nameof(endpointType));
 
-            using var message = factory<TRequest>(route, request);
+            using var httpRequestMessage = factory(route, request);
 
-            if (request is null && message.Method == HttpMethod.Post)
+            if (request is null && httpRequestMessage.Method == HttpMethod.Post)
                 return Result<TResponse>.Failure($"{RequestBodyRequired}: {route}");
 
-            using var response = await _client.SendAsync(message);
+            using var response = await _client.SendAsync(httpRequestMessage);
             return await ParseJsonResponseAsync<TResponse>(response);
         }
         catch (Exception ex)
