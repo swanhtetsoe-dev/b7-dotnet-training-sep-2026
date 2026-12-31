@@ -19,6 +19,30 @@ public class PointApiService : IPointApiService
         _settings = settings;
     }
 
+    #region Factories
+
+    private static readonly Dictionary<PointApiEndpointType, Func<string, object?, HttpRequestMessage>> Factories = new()
+    {
+        [ProcessEvent] = (route, req) => new HttpRequestMessage(HttpMethod.Post, route)
+        {
+            Content = new StringContent(JsonConvert.SerializeObject(req), Encoding.UTF8, Application.Json)
+        },
+
+        [GetBalance] = (route, req) => new HttpRequestMessage(
+            HttpMethod.Get,
+            $"{route}/{(req as AccountBalanceRequest)?.ExternalUserId}"),
+
+        [ActiveRewards] = (route, _) =>
+            new HttpRequestMessage(HttpMethod.Get, route),
+
+        [ClaimRedemption] = (route, req) => new HttpRequestMessage(HttpMethod.Post, route)
+        {
+            Content = new StringContent(JsonConvert.SerializeObject(req), Encoding.UTF8, Application.Json)
+        },
+    };
+
+    #endregion
+
     #region ExecuteAsync
 
     public async Task<Result<TResponse>> ExecuteAsync<TRequest, TResponse>(
@@ -34,52 +58,21 @@ public class PointApiService : IPointApiService
         {
             var route = endpointType.GetRoute();
 
-            return endpointType switch
-            {
-                ProcessEvent    => await PostAsync<TRequest, TResponse>(route, request),
+            if (!Factories.TryGetValue(endpointType, out var factory))
+                throw new ArgumentException(InvalidEndpoint, nameof(endpointType));
 
-                GetBalance      => await GetAsync<TResponse>(
-                    $"{route}/{(request as AccountBalanceRequest)?.ExternalUserId}"),
+            using var message = factory<TRequest>(route, request);
 
-                ActiveRewards   => await GetAsync<TResponse>(route),
+            if (request is null && message.Method == HttpMethod.Post)
+                return Result<TResponse>.Failure($"{RequestBodyRequired}: {route}");
 
-                ClaimRedemption => await PostAsync<TRequest, TResponse>(route, request),
-
-                _ => throw new ArgumentException(InvalidEndpoint, nameof(endpointType))
-            };
+            using var response = await _client.SendAsync(message);
+            return await ParseJsonResponseAsync<TResponse>(response);
         }
         catch (Exception ex)
         {
             return Result<TResponse>.Failure(ex.Message);
         }
-    }
-
-    #endregion
-
-    #region GetAsync
-
-    private async Task<Result<TResponse>> GetAsync<TResponse>(string url)
-        where TResponse : class
-    {
-        using var response = await _client.GetAsync(url);
-        return await ParseJsonResponseAsync<TResponse>(response);
-    }
-
-    #endregion
-
-    #region PostJsonAsync
-
-    private async Task<Result<TResponse>> PostAsync<TRequest, TResponse>(string url, TRequest body)
-        where TRequest : class
-        where TResponse : class
-    {
-        if (body is null)
-            return Result<TResponse>.Failure($"{RequestBodyRequired}: {url}");
-
-        var content = new StringContent(JsonConvert.SerializeObject(body), Encoding.UTF8, Application.Json);
-      
-        using var response = await _client.PostAsync(url, content);    
-        return await ParseJsonResponseAsync<TResponse>(response);
     }
 
     #endregion
